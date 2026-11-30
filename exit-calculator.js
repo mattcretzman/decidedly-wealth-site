@@ -244,6 +244,11 @@
     }
   };
 
+  // Value-first pages (hvac-business-exit-calculator.html) share these configs and run
+  // their own flow in value-first-calculator.js, so the multiples live in one place.
+  window.DW_CALC = { CONFIGS: CONFIGS, YES_GOOD: YES_GOOD, NO_GOOD: NO_GOOD };
+  if (window.CALC_FLOW === 'value-first') return;
+
   var CFG = CONFIGS[window.CALC_INDUSTRY] || {
     key: '', noun: '', bands: SIZE_BANDS, segments: INDUSTRIES, questions: QUESTIONS
   };

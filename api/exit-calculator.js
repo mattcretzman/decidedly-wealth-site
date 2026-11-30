@@ -25,7 +25,7 @@ const T25 = require('./_t25');
 const usd = (n) => '$' + Math.round(Number(n) || 0).toLocaleString('en-US');
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
-async function notifyTeam(firstName, email, phone, answers, r, industryTag, tags) {
+async function notifyTeam(firstName, lastName, email, phone, answers, r, industryTag, tags) {
   if (!RESEND_KEY) return;
   const row = (k, v) => `<tr><td style="padding:7px 12px;border-bottom:1px solid #eee;font-weight:600;color:#1a2744;width:220px">${k}</td><td style="padding:7px 12px;border-bottom:1px solid #eee;color:#333">${v}</td></tr>`;
   // Industry pages send [question, answer] pairs; older clients sent { id: answer }
@@ -35,19 +35,19 @@ async function notifyTeam(firstName, email, phone, answers, r, industryTag, tags
   const html = `
     <div style="font-family:sans-serif;max-width:600px">
       <h2 style="color:#1a2744;margin-bottom:4px">${label} Lead</h2>
-      <p style="color:#666;margin-top:0">${esc(firstName)} (${esc(email)}) finished the ${industryTag ? esc(industryTag) + ' ' : ''}exit planning calculator.</p>
+      <p style="color:#666;margin-top:0">${esc([firstName, lastName].filter(Boolean).join(' '))} (${esc(email)}) finished the ${industryTag ? esc(industryTag) + ' ' : ''}exit planning calculator.</p>
       <table style="width:100%;border-collapse:collapse">
         ${row('Phone', phone ? esc(phone) : 'Not given')}
         ${row('Industry', esc(r.industry))}
         ${row('Revenue', usd(r.revenue))}
         ${row('Profit (before owner pay, ITDA)', usd(r.profit))}
-        ${row('Exit timeline', esc(r.timeline) + ' years')}
+        ${r.timeline ? row('Exit timeline', esc(r.timeline) + ' years') : ''}
         ${row('Readiness score', esc(r.score) + ' / 100')}
         ${row('Estimated value range', usd(r.vLo) + ' to ' + usd(r.vHi) + ' (' + Number(r.mid || 0).toFixed(1) + 'x)')}
-        ${row('Debt at sale', usd(r.debt))}
-        ${row('Needs after taxes', usd(r.need))}
-        ${row('Estimated net after tax + debt', usd(r.net))}
-        ${row('Wealth gap', r.gap > 0 ? usd(r.gap) + ' short' : 'None (clears goal)')}
+        ${r.need != null ? row('Debt at sale', usd(r.debt)) : ''}
+        ${r.need != null ? row('Needs after taxes', usd(r.need)) : ''}
+        ${r.need != null ? row('Estimated net after tax + debt', usd(r.net)) : ''}
+        ${r.need != null ? row('Wealth gap', r.gap > 0 ? usd(r.gap) + ' short' : 'None (clears goal)') : ''}
       </table>
       <h3 style="color:#1a2744;margin:18px 0 6px;font-size:15px">Readiness answers</h3>
       <table style="width:100%;border-collapse:collapse">${qa}</table>
@@ -60,7 +60,7 @@ async function notifyTeam(firstName, email, phone, answers, r, industryTag, tags
       from: 'Decidedly Wealth <matt@stormbreakerdigital.com>',
       to: TEAM,
       reply_to: email,
-      subject: `${label} Lead: ${firstName || email} (score ${r.score}, ${usd(r.vLo)} to ${usd(r.vHi)})`,
+      subject: `${label} Lead: ${[firstName, lastName].filter(Boolean).join(' ') || email} (score ${r.score}, ${usd(r.vLo)} to ${usd(r.vHi)})`,
       html
     })
   });
@@ -71,7 +71,7 @@ module.exports = async function handler(req, res) {
     return res.status(405).json({ error: 'Method not allowed' });
   }
 
-  const { firstName, email, phone, answers, result, industry } = req.body || {};
+  const { firstName, lastName, email, phone, answers, result, industry } = req.body || {};
   const industryTag = Object.prototype.hasOwnProperty.call(INDUSTRY_TAGS, industry) ? INDUSTRY_TAGS[industry] : '';
   const tags = ['Website Lead', 'Exit Calculator'].concat(industryTag ? [industryTag] : []);
   if (!email || !result) {
@@ -91,7 +91,7 @@ module.exports = async function handler(req, res) {
         headers: { 'Authorization': `Bearer ${LEVITATE_KEY}`, 'Content-Type': 'application/json' },
         body: JSON.stringify({
           firstName: firstName || '',
-          lastName: '',
+          lastName: lastName || '',
           emailAddresses: [{ label: 'Primary', value: email }],
           ...(phone ? { phoneNumbers: [{ label: 'Primary', value: phone }] } : {}),
           tags,
@@ -118,7 +118,7 @@ module.exports = async function handler(req, res) {
         spreadsheetId: SHEET_ID,
         range: RANGE,
         valueInputOption: 'USER_ENTERED',
-        requestBody: { values: [leadRow({ ...req.body, lastName: '', source: 'exit-calculator' + (industryTag ? '-' + industry : '') }, { t25_w: t25w, calc_range: calcRange })] }
+        requestBody: { values: [leadRow({ ...req.body, lastName: lastName || '', source: 'exit-calculator' + (industryTag ? '-' + industry : '') }, { t25_w: t25w, calc_range: calcRange })] }
       });
     }
   } catch (err) {
@@ -126,7 +126,7 @@ module.exports = async function handler(req, res) {
   }
 
   try {
-    await notifyTeam(firstName, email, phone, answers, result, industryTag, tags);
+    await notifyTeam(firstName, lastName, email, phone, answers, result, industryTag, tags);
   } catch (err) {
     console.error('Notification error:', err.message);
   }
