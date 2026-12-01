@@ -427,3 +427,10 @@ Vercel git previews don't trigger on this project: preview with `vercel deploy -
 - OFF until Vercel env `T25_START` (ISO time) is set; only leads on or after it get emails.
 - No List-Unsubscribe header: with it Gmail filed the notes under Promotions; without it Primary (tested).
 - Health: `~/scripts/decidedly/lead-followup/check.py` (hourly) flags a stale drip, overdue steps, send failures, sends after a stop, missing MX, webhook off. `--inject` self-test.
+
+## HVAC value-first calculator (Dec 1, 2026, branch hvac-value-first 038d54c, NOT merged)
+- Sanger's 4-point plan (his "Yes" Nov 30). `hvac-business-exit-calculator.html` sets `window.CALC_FLOW = 'value-first'`, then loads `exit-calculator.js` (exports `window.DW_CALC = {CONFIGS, YES_GOOD, NO_GOOD}` and returns early for value-first) and `value-first-calculator.js` (new flow). Dental + generic pages unchanged.
+- Flow: 1 segment/revenue/profit, 2 seven HVAC questions, 3 gate (first, last, phone 10+ digits, email; all required) POST /api/exit-calculator source `exit-calculator-hvac`, 4 value range + gaps + levers, then optional T28 personal readiness (score = business 0.5 + you 0.25 + family 0.25) and the Decision Lab CTA.
+- `api/exit-calculator.js` now takes `lastName` (Levitate, sheet, team alert) and shows timeline/debt/need/net/wealth-gap rows only when present. Readiness answers given after the gate are NOT sent to the team (known gap).
+- Tests: scratchpad test_hvac.py / test_others.py (Playwright, `channel='chrome'`, /api mocked; never submit to prod). Preview: decidedly-preview-nzz44fub1-mcretzman-9359s-projects.vercel.app.
+- Merge only after Kestra APPROVED + Matt OK. Kestra packet (PDF + tracker rows) is the next step.
