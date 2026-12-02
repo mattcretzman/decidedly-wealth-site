@@ -424,6 +424,6 @@ Vercel git previews don't trigger on this project: preview with `vercel deploy -
 - `api/t25.js`: `?a=drip` (Vercel cron 14:30 UTC daily), `?a=inbound` (Resend webhook 40aa3e07..., secret in `RESEND_WEBHOOK_SECRET_DW`), `?a=unsub` (footer link). `&tab=test` runs against the "T25 Test" tab, which only mails Matt's addresses; `&now=` simulates days there.
 - Stops (column X): reply, "stop" reply, unsubscribe, bounce, spam complaint, Outcome (U) or Meeting date (V) filled, LinkedIn reply (run.py). An email reply also marks the lead finished in RJ's LinkedIn sequences.
 - Sheet1 W = last step sent `N @time`, X = stop reason, Y = calculator range. `T25 Status` tab = last drip run (health check reads it).
-- OFF until Vercel env `T25_START` (ISO time) is set; only leads on or after it get emails.
+- LIVE since Dec 2 2026: `T25_START=2026-12-02T21:37:15Z` (only leads on or after it get emails). GoDaddy MX + DKIM on `reply.` added Dec 2; Resend domain verified; reply loop tested with matt+loop@ (T25 Test row 10). Never loop-test from matt@stormbreakerdigital.com: it is also on Sheet1, so the forward would go to RJ and stop LinkedIn.
 - No List-Unsubscribe header: with it Gmail filed the notes under Promotions; without it Primary (tested).
 - Health: `~/scripts/decidedly/lead-followup/check.py` (hourly) flags a stale drip, overdue steps, send failures, sends after a stop, missing MX, webhook off. `--inject` self-test.
