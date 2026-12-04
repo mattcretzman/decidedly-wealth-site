@@ -427,3 +427,9 @@ Vercel git previews don't trigger on this project: preview with `vercel deploy -
 - LIVE since Dec 2 2026: `T25_START=2026-12-02T21:37:15Z` (only leads on or after it get emails). GoDaddy MX + DKIM on `reply.` added Dec 2; Resend domain verified; reply loop tested with matt+loop@ (T25 Test row 10). Never loop-test from matt@stormbreakerdigital.com: it is also on Sheet1, so the forward would go to RJ and stop LinkedIn.
 - No List-Unsubscribe header: with it Gmail filed the notes under Promotions; without it Primary (tested).
 - Health: `~/scripts/decidedly/lead-followup/check.py` (hourly) flags a stale drip, overdue steps, send failures, sends after a stop, missing MX, webhook off. `--inject` self-test.
+
+## Dec 4, 2026: T28 + T30 + book-drip dedupe LIVE (main 2cc9b06, prod verified)
+- T28 (Kestra ACR 9235274): exit calculator readiness score (4 pillars + personal gaps) and the same-minute results email from Sanger (api/exit-calculator.js sendReport). `_t25.js` T28_REPORT=true: calculator leads start RJ's T25 series at B2 (day 3), so no two same-minute emails. Dead home-page script fragment removed.
+- T30 (Kestra ACR 9255854): six RJ answer-first articles in blog/ (built by ~/scripts/decidedly/t30-aeo-articles/build_pages.py), FAQ + FAQPage schema, archive cards, sitemap. IndexNow pinged Dec 4.
+- api/book-drip.js: one person = one set of book emails (rows deduped by email; first book row wins). Cause: Edward Harris Dec 3 signed up via books page then blog popup.
+- T34 note: when T34 (HVAC value-first) merges, HVAC leads get the T28 report with no need/debt answers; hide the "What you keep" and "wealth gap" rows when those are missing.
