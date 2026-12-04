@@ -141,6 +141,8 @@ module.exports = async function handler(req, res) {
   const now = new Date();
   let sent = 0;
   const log = [];
+  // One person can land on the sheet twice (books page, then the blog popup). Only their first book row gets the emails.
+  const seenBook = new Set();
 
   for (let i = 1; i < rows.length; i++) {
     const row = rows[i];
@@ -157,6 +159,8 @@ module.exports = async function handler(req, res) {
     if (DO_NOT_SEND.includes(email.toLowerCase())) continue;
     // The contact form writes to this same sheet (phone in column E). Only book requests get the follow-ups.
     if (!BOOK_SOURCES.includes((row[4] || '').trim())) continue;
+    if (seenBook.has(email.toLowerCase())) continue;
+    seenBook.add(email.toLowerCase());
 
     const signupDate = new Date(timestamp);
     if (signupDate < CUTOVER) continue;
