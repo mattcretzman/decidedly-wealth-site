@@ -1,5 +1,6 @@
 // T25 (Kestra ACR 9236731, approved Nov 25 2026): RJ's four-email follow-up for website leads.
-//   B = exit planning calculator leads: B1 right away, B2 day 3, B3 day 10, B4 day 21.
+//   B = exit planning calculator leads: B1 right away, B2 day 3, B3 day 10, B4 day 21. B1 is skipped while the
+//       T28 results email (sent by api/exit-calculator.js the same minute) is live.
 //   C = contact form leads: C1 right away, C2 day 3, C3 day 10, C4 day 21. C1 is skipped while Sanger's
 //       same-minute contact reply (T31, LEAD_AUTOREPLY=on) is live, so nobody gets two "got your note" emails.
 //   Book requests are not in T25 email (they get Sanger's T15 emails from book-drip.js).
@@ -22,6 +23,9 @@ const RESEND_KEY = process.env.RESEND_API_KEY;
 const SECRET = process.env.DASHBOARD_KEY || '';
 const START = process.env.T25_START ? new Date(process.env.T25_START) : null;
 const T31_ON = process.env.LEAD_AUTOREPLY === 'on';
+// T28 (Kestra ACR 9235274): api/exit-calculator.js emails every calculator lead their results from Sanger the same
+// minute. RJ's B1 would be a second same-minute email, so calculator leads start RJ's series at B2 (day 3).
+const T28_REPORT = true;
 
 const FROM = 'RJ Finley <rj@decidedlywealth.com>';
 const RJ = 'rj@decidedlywealth.com';
@@ -139,6 +143,7 @@ function blockReason({ email, first, last, message, tab }) {
 
 function firstStep(kind) {
   if (kind === 'contact' && T31_ON) return 2; // T31 already answered the same minute
+  if (kind === 'calculator' && T28_REPORT) return 2; // T28 results email already went out the same minute
   return 1;
 }
 
