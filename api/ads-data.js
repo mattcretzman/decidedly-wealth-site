@@ -50,12 +50,13 @@ async function gaqlQuery(token, query) {
   return data[0].results;
 }
 
+// Every campaign that served in the window (was 3 hard-coded IDs, so Trade Valuation, Retargeting and the LP test were left out of the totals).
 async function getAdsData(token, dateFrom, dateTo) {
   const results = await gaqlQuery(token, `
     SELECT campaign.name, metrics.impressions, metrics.clicks, metrics.cost_micros,
            metrics.conversions, metrics.cost_per_conversion
     FROM campaign
-    WHERE campaign.id IN (24108492197, 24102844221, 24108492677)
+    WHERE metrics.impressions > 0
       AND segments.date BETWEEN '${dateFrom}' AND '${dateTo}'
   `);
 
@@ -99,7 +100,7 @@ async function getSearchTerms(token, dateFrom, dateTo) {
     SELECT search_term_view.search_term, metrics.impressions, metrics.clicks, metrics.cost_micros,
            campaign.name
     FROM search_term_view
-    WHERE campaign.id IN (24108492197, 24102844221, 24108492677)
+    WHERE campaign.status != 'REMOVED'
       AND segments.date BETWEEN '${dateFrom}' AND '${dateTo}'
     ORDER BY metrics.impressions DESC
     LIMIT 30
