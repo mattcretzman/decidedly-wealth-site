@@ -6,6 +6,9 @@
  *   3. Gated-article newsletter signups -> LinkedIn conversion 30650196
  *      ("DW newsletter signup (article gate)", Insight Tag 10344852), fired when
  *      #gate-form swaps to its "You're in" message.
+ *   4. Decision Lab booking-link clicks (any link to app.greminders.com, incl. links the calculator adds later)
+ *      -> Google Ads 'Decision Lab booking click' (AW-18360721058/DJO2CMObhsgdEKK9ibNE, secondary) + Bing UET 'booking_click'.
+ *      A click is not a confirmed booking; confirmed bookings live in GReminders.
  *   Book requests are counted on books-thank-you.html and after the blog popup succeeds,
  *   never on a link click (a click on a books link is not a request).
  *
@@ -26,6 +29,18 @@
     trackFormSubmissions();
     trackPhoneClicks();
     trackGateSignups();
+    trackBookingClicks();
+  }
+
+  // 4. Decision Lab booking-link clicks (delegated, so links added after load count too)
+  function trackBookingClicks() {
+    document.addEventListener('click', function(e) {
+      var a = e.target && e.target.closest ? e.target.closest('a[href*="greminders.com"]') : null;
+      if (!a) return;
+      fireConversion('AW-18360721058/DJO2CMObhsgdEKK9ibNE', 'booking_click');
+      window.uetq = window.uetq || [];
+      window.uetq.push('event', 'booking_click', { event_category: 'lead', event_label: location.pathname });
+    }, true);
   }
 
   // 3. Gated article signup (LinkedIn conversion)
