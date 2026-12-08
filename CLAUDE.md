@@ -433,3 +433,9 @@ Vercel git previews don't trigger on this project: preview with `vercel deploy -
 - T30 (Kestra ACR 9255854): six RJ answer-first articles in blog/ (built by ~/scripts/decidedly/t30-aeo-articles/build_pages.py), FAQ + FAQPage schema, archive cards, sitemap. IndexNow pinged Dec 4.
 - api/book-drip.js: one person = one set of book emails (rows deduped by email; first book row wins). Cause: Edward Harris Dec 3 signed up via books page then blog popup.
 - T34 note: when T34 (HVAC value-first) merges, HVAC leads get the T28 report with no need/debt answers; hide the "What you keep" and "wealth gap" rows when those are missing.
+
+## Dec 8, 2026: ads reallocation (Matt OK)
+- Google: Exit Planning ads now land on exit-planning-calculator.html (new RSAs 834170553752 / 834036236136, same copy as the LP test; old 824398148109 / 819904328776 paused). Scripts ~/scripts/decidedly/ads-dec8/.
+- Google conversion 'Decision Lab booking click' 7935724995 (SECONDARY, AW-18360721058/DJO2CMObhsgdEKK9ibNE) + Bing UET event 'booking_click': conversion-tracking.js fires on any click to app.greminders.com (delegated). Script now also loaded on the 6 pages with booking links (calculators, business-worth, dentist + HVAC pages). A click is not a confirmed booking.
+- Bing G1202117: all 5 ad groups 'Microsoft sites and select traffic'; Exit Planning ads final URL -> calculator. Login = Google SSO matt@textevidence.ai (Matt types password).
+- LinkedIn 511329742: lead-form ad set 930203296 LAUNCHED (T26 audience only: site + page visitors + outreach list; $15/day; form 1027074420 disclosure fixed to match T26). Paused 926939486 retargeting, 932566856 + 932713206 Trade Valuation. Leads: Campaign Manager > Lead gen forms > Download leads (no API sync yet).
