@@ -136,6 +136,18 @@ module.exports = async function handler(req, res) {
     return res.status(405).json({ error: 'Method not allowed' });
   }
 
+  // LeadStorm workflow webhook (LinkedIn lead form T26): contact fields arrive snake_case and our tags
+  // under customData. Map them to the site form's shape. The contact's own 'website' is not our
+  // honeypot, so it is dropped for these posts.
+  if (req.body && req.body.customData && req.body.customData.source) {
+    const b = req.body, c = b.customData;
+    req.body = {
+      firstName: b.first_name || '', lastName: b.last_name || '', email: b.email || '',
+      source: c.source, utm_source: c.utm_source, utm_medium: c.utm_medium, utm_campaign: c.utm_campaign,
+      message: [b.company_name && `Company: ${b.company_name}`, b.job_title && `Title: ${b.job_title}`].filter(Boolean).join(' | ')
+    };
+  }
+
   const { firstName, lastName, email, source, referrer, utm_source, utm_medium, utm_campaign } = req.body;
   if (!email) {
     return res.status(400).json({ error: 'Email required' });
