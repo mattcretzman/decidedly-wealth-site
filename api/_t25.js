@@ -41,7 +41,7 @@ const INTERNAL = ['matt@stormbreakerdigital.com', 'sanger@decidedlywealth.com', 
 // Already working with an advisor: never message (same list as book-drip.js DO_NOT_SEND and run.py DO_NOT_MESSAGE)
 const DO_NOT_SEND = ['michael@keystonedental.org', 'danny.salas@me.com'];
 // Vendor pitches through the contact form (same pattern as lead-followup/run.py PITCH)
-const PITCH = /claim (it|your|the)|your listing|listing on|leads go directly|appointment setting|\bseo\b|rank(ing)? (higher|on google)|backlinks?|guest post|web ?design|redesign your|marketing agency|lead generation|generate (more )?leads|we (help|specialize)|our (agency|team) (can|helps)|partnership opportunit|sponsor(ed|ship)|data licens|virtual assistant|outsourc|someone is requesting|financial planner appointment/i;
+const PITCH = /claim (it|your|the)|your listing|listing on|leads go directly|appointment setting|\bseo\b|rank(ing)? (higher|on google)|backlinks?|guest post|web ?design|redesign your|marketing agency|lead generation|generate (more )?leads|we (help|specialize)|our (agency|team) (can|helps)|partnership opportunit|sponsor(ed|ship)|data licens|virtual assistant|outsourc|someone is requesting|financial planner appointment|quotation|scope of work|\brfq\b|request for (a )?quote|lead time/i;
 
 const SCHEDULE = {
   calculator: [{ n: 1, day: 0 }, { n: 2, day: 3 }, { n: 3, day: 10 }, { n: 4, day: 21 }],
