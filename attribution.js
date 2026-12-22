@@ -18,7 +18,7 @@
   var KEY = 'dw_attr_v1', TTL = 90 * 864e5;
   var CLICK_IDS = ['gclid', 'gbraid', 'wbraid', 'msclkid', 'li_fat_id', 'fbclid'];
   var UTMS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content'];
-  var LEAD_PATHS = /^\/api\/(contact-form|book-download|exit-calculator|newsletter-signup)$/;
+  var LEAD_PATHS = /^\/api\/(contact-form|book-download|exit-calculator|newsletter-signup|dinner-rsvp)$/;
 
   function load() {
     try {

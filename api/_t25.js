@@ -59,7 +59,7 @@ function kindOf(source) {
   const s = String(source || '').toLowerCase().trim();
   if (s.startsWith('exit-calculator')) return 'calculator';
   if (!s || s === 'books-page' || s === 'blog-popup' || s.includes('books') || s.includes('plateau')) return null;
-  if (s.startsWith('blog-gate') || s.startsWith('newsletter')) return null;
+  if (s.startsWith('blog-gate') || s.startsWith('newsletter') || s.startsWith('dinner')) return null; // event RSVPs: team confirms personally
   return 'contact';
 }
 
