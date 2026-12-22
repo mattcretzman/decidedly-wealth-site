@@ -440,3 +440,31 @@ Vercel git previews don't trigger on this project: preview with `vercel deploy -
 - Bing G1202117: all 5 ad groups 'Microsoft sites and select traffic'; Exit Planning ads final URL -> calculator. Login = Google SSO matt@textevidence.ai (Matt types password).
 - LinkedIn 511329742: lead-form ad set 930203296 LAUNCHED (T26 audience only: site + page visitors + outreach list; $15/day; form 1027074420 disclosure fixed to match T26). Paused 926939486 retargeting, 932566856 + 932713206 Trade Valuation. Leads: Campaign Manager > Lead gen forms > Download leads (no API sync yet).
 - LinkedIn lead form -> site: LeadStorm sub-account 'Decidedly Wealth Management' cu1CKI2mFXglNWTe3aEO, workflow 71a46aa2-939a-42dd-8d01-038d9b2877cd (DRAFT): standard Webhook POST -> /api/book-download with customData source=linkedin-books-form (+utm). book-download.js maps that payload (first_name/customData) to the site shape. PUBLISHED + E2E TESTED Dec 8 (test lead -> sheet + book email in 4s). Integration > Manage LinkedIn Ad Accounts: only DW ticked; Form Field Mapping: form Mapped + Sync Enabled (required, off by default). New forms need mapping + enabling there.
+
+## Dec 15-16, 2026: valuation tool tracking, forecasts fix, RJ weekly call
+### Completed (verified live)
+- decidedlyvaluation.com (RJ's tool, separate repo `richfin3/decidedly-valuation`, cloned to ~/Projects/decidedly-valuation): Vercel project dwm-value (team decidedly-wealth) is now git-linked to that repo, main auto-deploys (first git deploy Dec 16 10:32 CT, READY). Matt is a collaborator (write). The tool's `api/start.js:15` injects `<script src="https://decidedlywealth.com/valuation-tracking.js">`, so its tracking lives in THIS repo.
+- `valuation-tracking.js`: already had Google Ads AW-18360721058 + conversion "Valuation Tool Lead (decidedlyvaluation.com)" and LinkedIn Insight 10344852 + conversion 30650516, fired once when the report opens (`body.rpt-open`). ADDED Dec 16 (Matt go): Bing UET 97294196 page tag + event action `valuation_lead` at the same moment (commit b2724b6, merge b6cb950). Checked on decidedlyvaluation.com: UET, gtag and lintrk all load.
+- Bing G1202117 (acct 188525880): new goal "DW valuation tool lead (decidedlyvaluation.com)", Submit lead form, custom event Action = valuation_lead, manual tracking, no value, enhanced conversions off, auto-bidding Yes. The setup wizard pre-added 4 suggested goals (BookAppointment, RequestQuote, OutboundClick, Contact); all removed before saving.
+- blog/read-last-januarys-forecasts.html: RJ's Dec 16 number fixes (Fed raised Sept + Dec; inflation reading for November 3.7%; unemployment 4.0-4.3%; sources CPI + Employment Situation -> November 2026, added AP via OPB Fed raise Dec 9). Pushed to main, verified live; reply to RJ (cc Wyatt) sent on Matt's "send".
+- Weekly report for the RJ call: ~/Projects/decidedly-staging/reports/rj-sync-dec16.html (private staging, Basic Auth; index.html points to it as latest).
+- T36 January posts filled from RJ's Dec 15 answers: ~/scripts/decidedly/t36-rj-january-posts/build.py (lint clean, 8/8), photos in ./photos/.
+
+### Decided on the Dec 16 call
+- RJ: short generic Google review replies ("Thank you, we appreciate you") need no Kestra approval; no strategy or advice in them.
+- Alignable has 3 DW company listings (Sanger /fort-worth-tx/decidedly-wealth-management, Wyatt -2, RJ -3); merge is low priority and needs one of their logins.
+
+### Pending / next steps
+- First real valuation lead: confirm Bing `valuation_lead` registers (goal status leaves "No recent conversions"). No test lead (it would alert the DW team).
+- Google review replies (Keith Taylor Dec 10 + other unanswered recent reviews): waits Matt's go.
+- T36 grandpa post (Jan 12): RJ checking wording (option: "watching him taught me" in place of "my family's story taught me"); wedding/Kate photo consent. Draft email scratchpad dw_rj_t36_oks.eml NOT sent; then Kestra packet + tracker row.
+- Ismael Duenes (calc lead Dec 10, Getinge USA VP per RJ): add phone/LinkedIn to his lead-sheet row; RJ is calling him.
+- Google review count: RJ says ~50 vs 26 in our Dec 1 scrape; recheck live.
+- Bing: Audience Network opt-out request on/after Dec 24; confirm Trade Valuation editorial Eligible; Consent Mode for UET prompt is Matt's call (closed unanswered).
+- From the call: Wyatt Amarillo/Austin event idea, Christmas Eve LinkedIn post + email, law-firm valuation page waits Kestra, Ross Johnson Fri Dec 18 9am, Nicholas Taylor follow-up (RJ), RJ wants to discuss "the binder".
+
+## Dec 21-22, 2026: spam filter round 2, blocked senders, Owners' Table
+- LIVE main 4b73b88 (Dec 22 10:28 CT): `_t25.js` PITCH regex round 2 (vendor pitches: payments, free trial, partnership inquiry, licensing...; 14/14 past spam held, 0 real held). `api/_spam-filter.js` BLOCKED_DOMAINS (afsgeneralcontractingllc.com, fake-RFQ phishing to RJ) = rejected on every form + `api/t25.js` inbound skips reply forwarding. Live-tested: blocked lead writes no row.
+- Same domain blocked in Reply.io: v3 `POST /v3/contact-blacklist-rules/domains {"pattern": "..."}` (v1 /blacklist is read-only listing).
+- Branch `owners-table` (NOT on main, needs Kestra T37): `owners-table.html` (noindex, unlinked, not in sitemap) seat-request page for RJ's Jan 26 2027 owners dinner + `api/dinner-rsvp.js` (row source `dinner-2027-01-26`, email to RJ/Wyatt/Dori/Matt; `_t25.kindOf('dinner*')` = null, no auto-reply). Kestra disclosure checker (`~/scripts/decidedly/kestra_disclosure.py`) needs the Investor Disclosures link right after the not-affiliated sentence. Packet, invites, 53-owner shortlist: `~/scripts/decidedly/dinner-jan26/`. Waiting on RJ: venue + Kestra submit.
+- Production Vercel project = `decidedly-wealth-site` in team `decidedly-wealth` (`vercel ls decidedly-wealth-site --scope decidedly-wealth`). The local CLI link points at `decidedly-preview` (previews only).
