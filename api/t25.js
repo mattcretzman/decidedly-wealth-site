@@ -5,6 +5,7 @@
 // Test mode: &tab=test works on the "T25 Test" tab only, which only ever mails Matt's own addresses.
 const crypto = require('crypto');
 const T = require('./_t25');
+const { isBlockedSender } = require('./_spam-filter');
 
 const DASHBOARD_KEY = process.env.DASHBOARD_KEY;
 const WEBHOOK_SECRET = process.env.RESEND_WEBHOOK_SECRET_DW;
@@ -158,6 +159,10 @@ async function inbound(req, res) {
     const full = d.email_id ? await getReceived(d.email_id) : null;
     const subject = (full && full.subject) || d.subject || '';
     const textBody = (full && (full.text || '')) || '';
+    if (isBlockedSender(from)) {
+      console.log(`T25 inbound from blocked sender ignored: ${from}`);
+      return res.status(200).json({ ignored: 'blocked sender' });
+    }
     if (AUTO_REPLY.test(subject)) {
       console.log(`T25 inbound auto-reply ignored from ${from}: ${subject}`);
       return res.status(200).json({ ignored: 'auto-reply' });

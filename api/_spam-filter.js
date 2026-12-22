@@ -20,6 +20,11 @@ const DISPOSABLE_DOMAINS = [
   'tempinbox.com', 'spamgourmet.com', 'mailforspam.com'
 ];
 
+// Known bad senders (phishing/spam that got through before). Blocked on every form and from reply forwarding.
+// afsgeneralcontractingllc.com: fake RFQ phishing to RJ, Dec 2026 (RJ asked to block, Dec 21).
+const BLOCKED_DOMAINS = ['afsgeneralcontractingllc.com'];
+const isBlockedSender = (email) => BLOCKED_DOMAINS.includes(String(email || '').toLowerCase().trim().split('@')[1] || '');
+
 function isSpam(body) {
   // 1. Honeypot check — if the hidden "website" field has a value, it's a bot
   if (body.website && body.website.trim().length > 0) {
@@ -39,6 +44,10 @@ function isSpam(body) {
   const email = (body.email || '').toLowerCase().trim();
   if (email) {
     const domain = email.split('@')[1] || '';
+
+    if (BLOCKED_DOMAINS.includes(domain)) {
+      return { blocked: true, reason: 'blocked_sender' };
+    }
 
     // Block disposable domains
     if (DISPOSABLE_DOMAINS.includes(domain)) {
@@ -114,4 +123,4 @@ function isSpam(body) {
   return { blocked: false };
 }
 
-module.exports = { isSpam };
+module.exports = { isSpam, isBlockedSender, BLOCKED_DOMAINS };
