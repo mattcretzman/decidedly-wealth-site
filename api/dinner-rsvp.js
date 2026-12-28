@@ -1,5 +1,5 @@
 // Owners' Table dinner seat requests (owners-table.html). Invitation-only page, unlinked + noindex.
-// Writes one row to the leads sheet (source 'dinner-2027-01-26') and emails the team the request so
+// Writes one row to the leads sheet (source 'dinner-2027-01-27') and emails the team the request so
 // RJ's team can confirm each seat personally. Deliberately NOT wired to: T25 RJ email series
 // (_t25.kindOf returns null for 'dinner*'), Sanger's contact auto-reply, or Levitate.
 const { google } = require('googleapis');
@@ -10,7 +10,7 @@ const SHEET_ID = process.env.DWM_BOOK_SHEET_ID;
 const SA_KEY = JSON.parse(process.env.GOOGLE_SERVICE_ACCOUNT_KEY || '{}');
 const RESEND_KEY = process.env.RESEND_API_KEY;
 const TEAM = ['rj@decidedlywealth.com', 'wyatt@decidedlywealth.com', 'dori@decidedlywealth.com', 'matt@stormbreakerdigital.com'];
-const EVENT = 'dinner-2027-01-26';
+const EVENT = 'dinner-2027-01-27';
 
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const clip = (s, n = 500) => String(s == null ? '' : s).trim().slice(0, n);
@@ -42,7 +42,7 @@ module.exports = async function handler(req, res) {
     const sheets = google.sheets({ version: 'v4', auth });
     await sheets.spreadsheets.values.append({
       spreadsheetId: SHEET_ID, range: RANGE, valueInputOption: 'RAW',
-      requestBody: { values: [leadRow({ ...b, ...f, source: EVENT, interest: 'Owners Table Jan 26', message: summary })] }
+      requestBody: { values: [leadRow({ ...b, ...f, source: EVENT, interest: 'Owners Table Jan 27', message: summary })] }
     });
   } catch (err) { console.error('Dinner sheet append error:', err.message); }
 
@@ -51,7 +51,7 @@ module.exports = async function handler(req, res) {
       ['Email', f.email], ['Phone', f.phone], ['Invited by', f.referral], ['Question for the table', f.question]].filter(([, v]) => v);
     const html = `<div style="font-family:Helvetica,Arial,sans-serif;max-width:560px;color:#1a2744">
 <h2 style="margin:0 0 4px">Owners' Table seat request</h2>
-<p style="color:#666;margin:0 0 16px">Tuesday, January 26 dinner. Confirm or decline personally.</p>
+<p style="color:#666;margin:0 0 16px">Wednesday, January 27 dinner. Confirm or decline personally.</p>
 <table style="width:100%;border-collapse:collapse">${rows.map(([k, v]) => `<tr><td style="padding:8px 12px;border-bottom:1px solid #eee;font-weight:600;width:150px;vertical-align:top">${esc(k)}</td><td style="padding:8px 12px;border-bottom:1px solid #eee;color:#333">${esc(v)}</td></tr>`).join('')}</table>
 <p style="color:#999;font-size:12px;margin-top:16px">Logged on the leads sheet (source ${EVENT}). Reply goes to ${esc(f.email)}.</p></div>`;
     try {
