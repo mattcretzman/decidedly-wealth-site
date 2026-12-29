@@ -3,7 +3,7 @@ const { google } = require('googleapis');
 const SHEET_ID = process.env.DWM_BOOK_SHEET_ID;
 const SA_KEY = JSON.parse(process.env.GOOGLE_SERVICE_ACCOUNT_KEY || '{}');
 const RESEND_KEY = process.env.RESEND_API_KEY;
-const LEVITATE_KEY = process.env.LEVITATE_API_KEY;
+const { createLead } = require('./_wealthbox');
 
 const TEAM = [
   'rj@decidedlywealth.com',
@@ -11,7 +11,7 @@ const TEAM = [
   'wyatt@decidedlywealth.com'
 ];
 
-// Industry calculators: page key -> Levitate tag and label for the alert subject.
+// Industry calculators: page key -> Wealthbox tag and label for the alert subject.
 // Unknown or missing keys fall back to the generic calculator.
 const INDUSTRY_TAGS = {
   hvac: 'HVAC',
@@ -51,7 +51,7 @@ async function notifyTeam(firstName, lastName, email, phone, answers, r, industr
       </table>
       <h3 style="color:#1a2744;margin:18px 0 6px;font-size:15px">Readiness answers</h3>
       <table style="width:100%;border-collapse:collapse">${qa}</table>
-      <p style="color:#666;font-size:13px;margin-top:16px">Contact created in Levitate tagged: ${esc(tags.join(', '))}.</p>
+      <p style="color:#666;font-size:13px;margin-top:16px">Lead created in Wealthbox tagged: ${esc(tags.join(', '))}.</p>
     </div>`;
   await fetch('https://api.resend.com/emails', {
     method: 'POST',
@@ -146,24 +146,22 @@ module.exports = async function handler(req, res) {
     return res.status(200).json({ ok: true });
   }
 
+  // CRM: every calculator lead goes to Wealthbox as contact type "Lead" (RJ, Dec 29 2026; was Levitate).
   try {
-    if (LEVITATE_KEY) {
-      const levRes = await fetch('https://api.levitate.ai/public/v1/Contacts', {
-        method: 'POST',
-        headers: { 'Authorization': `Bearer ${LEVITATE_KEY}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          firstName: firstName || '',
-          lastName: lastName || '',
-          emailAddresses: [{ label: 'Primary', value: email }],
-          ...(phone ? { phoneNumbers: [{ label: 'Primary', value: phone }] } : {}),
-          tags,
-          visibility: 'shared'
-        })
-      });
-      console.log(`Levitate: ${levRes.status} for ${email}`);
-    }
+    const r = result || {};
+    const details = [
+      `Website lead: ${industryTag ? industryTag + ' ' : ''}exit planning calculator (${new Date().toISOString().slice(0, 10)}).`,
+      r.industry && `Industry: ${r.industry}`,
+      r.revenue != null && `Revenue: ${usd(r.revenue)}`,
+      r.profit != null && `Profit: ${usd(r.profit)}`,
+      r.timeline && `Exit timeline: ${r.timeline} years`,
+      r.score != null && `Readiness score: ${r.score} / 100`,
+      Number(r.vLo) > 0 && `Estimated value range shown: ${usd(r.vLo)} to ${usd(r.vHi)}`
+    ].filter(Boolean).join('\n');
+    const wbRes = await createLead({ firstName, lastName, email, phone, tags, details });
+    console.log('Wealthbox:', JSON.stringify(wbRes), 'for', email);
   } catch (err) {
-    console.error('Levitate error:', err.message);
+    console.error('Wealthbox error:', err.message);
   }
 
   // Every lead gets a row in the leads sheet, so the follow-up job sees it.
