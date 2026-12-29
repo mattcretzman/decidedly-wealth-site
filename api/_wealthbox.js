@@ -5,6 +5,7 @@ const BASE = 'https://api.crmworkspace.com/v1';
 
 async function wb(path, token, opts = {}) {
   const r = await fetch(BASE + path, {
+    signal: AbortSignal.timeout(4000), // never hang the lead endpoint
     ...opts,
     headers: { ACCESS_TOKEN: token, 'Content-Type': 'application/json', ...(opts.headers || {}) }
   });
